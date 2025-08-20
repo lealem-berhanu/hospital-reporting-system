@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: hospital
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/hospital
+      PORT: 4000
+    volumes:
+      - ./backend/src:/usr/src/app/src # Sync source code for dev
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:5173" # Vite dev server runs on 5173 inside container
+    volumes:
+      - ./frontend/src:/app/src # Sync source code for dev
+
+volumes:
+  postgres_data:

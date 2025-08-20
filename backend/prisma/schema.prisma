@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id    String @id @default(uuid())
+  code  String @unique
+  name  String
+  units ServiceUnit[]
+}
+
+model ServiceUnit {
+  id          String @id @default(uuid())
+  code        String @unique
+  name        String
+  deptId      String
+  dept        Department @relation(fields: [deptId], references: [id])
+  serviceType String
+}
+
+model Disease {
+  id   String @id @default(uuid())
+  code String @unique
+  name String
+}
+
+model IPDRecord {
+  id         String   @id @default(uuid())
+  unitId     String
+  unit       ServiceUnit @relation(fields: [unitId], references: [id])
+  diseaseId  String
+  disease    Disease @relation(fields: [diseaseId], references: [id])
+  period     String // YYYY-MM (ISO)
+  ethMonth   String
+  cases      Int
+  deaths     Int
+  createdAt  DateTime @default(now())
+}
+
+model OPDRecord {
+  id        String @id @default(uuid())
+  unitId    String
+  unit      ServiceUnit @relation(fields: [unitId], references: [id])
+  period    String
+  ethMonth  String
+  newCount  Int
+  repeatCount Int
+  createdAt DateTime @default(now())
+}
